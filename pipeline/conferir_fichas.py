@@ -7,7 +7,11 @@ base = pathlib.Path(sys.argv[1])
 def seg(t):
     p = t.split(':'); return int(p[0]) * 60 + int(p[1]) if len(p) == 2 else int(p[0]) * 3600 + int(p[1]) * 60 + int(p[2])
 ruins = []; total = 0
-for f in sorted((base / 'fichamentos').glob('*.md')):
+pasta_fichas = base / 'fichamentos'
+fichas = sorted(f for f in pasta_fichas.glob('*.md') if f.is_file())
+if not fichas:
+    sys.exit(f'Erro: nenhuma ficha .md encontrada em {pasta_fichas}')
+for f in fichas:
     vid = f.stem
     tr = list((base / 'transcricoes').glob(f'{vid}-*.txt')) or [p for p in (base / 'transcricoes').glob('*.txt') if p.name.startswith(vid)]
     if not tr: ruins.append((vid, 'sem transcrição', 0, 0)); continue
